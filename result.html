@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results - Car Damage Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Damage Analysis Results</h1>
+            <a href="/" class="btn-secondary">← Analyze Another Car</a>
+        </header>
+
+        {% if error %}
+        <div class="error-message">
+            <h2>Analysis Error</h2>
+            <p>{{ error }}</p>
+        </div>
+        {% else %}
+        <div class="results-container">
+            <!-- Car Details -->
+            <div class="result-section">
+                <h2>Car Information</h2>
+                <div class="car-info">
+                    <p><strong>Make:</strong> {{ result.car_details.make }}</p>
+                    <p><strong>Model:</strong> {{ result.car_details.model }}</p>
+                    <p><strong>Year:</strong> {{ result.car_details.year }}</p>
+                    <p><strong>Mileage:</strong> {{ result.car_details.mileage }} km</p>
+                </div>
+            </div>
+
+            <!-- Damage Analysis -->
+            <div class="result-section">
+                <h2>Damage Analysis</h2>
+                <div class="damage-analysis">
+                    <div class="image-comparison">
+                        <div class="image-container">
+                            <h3>Original Image</h3>
+                            <img src="{{ url_for('static', filename=result.original_image) }}" alt="Original Car Image">
+                        </div>
+                        <div class="image-container">
+                            <h3>Damage Detection</h3>
+                            <img src="{{ url_for('static', filename=result.processed_image) }}" alt="Processed Image with Damage">
+                        </div>
+                    </div>
+                    
+                    <div class="damage-stats">
+                        <div class="stat-card severity-{{ result.severity }}">
+                            <h3>Damage Severity</h3>
+                            <p class="stat-value">{{ result.severity.title() }}</p>
+                            <p class="stat-detail">{{ result.damage_regions|length }} damage regions detected</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Damage Multiplier</h3>
+                            <p class="stat-value">{{ result.severity_multiplier }}</p>
+                            <p class="stat-detail">Applied to market value</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Valuation Results -->
+            <div class="result-section">
+                <h2>Valuation Results</h2>
+                <div class="valuation-results">
+                    <div class="valuation-card">
+                        <h3>Market Value (Before Damage)</h3>
+                        <p class="price">₹{{ "%.2f"|format(result.valuation.market_median) }}</p>
+                        <p class="price-note">Based on {{ result.valuation.total_listings_analyzed }} listings</p>
+                    </div>
+                    
+                    <div class="valuation-card adjusted">
+                        <h3>Adjusted Value (After Damage)</h3>
+                        <p class="price adjusted">₹{{ "%.2f"|format(result.valuation.adjusted_value) }}</p>
+                        <p class="price-note">Adjusted for {{ result.severity }} damage</p>
+                    </div>
+                </div>
+
+                <div class="price-range">
+                    <p><strong>Market Price Range:</strong> 
+                       ₹{{ "%.2f"|format(result.valuation.price_range.min) }} - ₹{{ "%.2f"|format(result.valuation.price_range.max) }}</p>
+                </div>
+            </div>
+
+            <!-- Similar Cars -->
+            {% if result.valuation.similar_cars %}
+            <div class="result-section">
+                <h2>Similar Cars in Market</h2>
+                <div class="similar-cars">
+                    {% for car in result.valuation.similar_cars %}
+                    <div class="car-listing">
+                        <h4>{{ car.title }}</h4>
+                        <p class="car-price">₹{{ "%.2f"|format(car.price) }}</p>
+                        <p class="car-details">
+                            {{ car.condition }} • {{ car.mileage }} km • {{ car.location }}
+                        </p>
+                        <p class="car-source">Source: {{ car.source }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
